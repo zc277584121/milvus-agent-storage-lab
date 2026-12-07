@@ -1,11 +1,51 @@
 # Agent storage experiments
 
-## Goal
+## Goals
 
-Evaluate Milvus as a searchable index over existing harness data and as storage
-for reconstructing conversation history in an app or TUI. Start with real harness
-logs and small demos. Native harness continuation is a later, adapter-specific
-experiment. MemSearch is a potential consumer of this independent project.
+Determine what storage agent workloads need and whether current and future Milvus
+builds and the public [Agentbase](https://zilliz.com/lp/agentbase) design meet those
+needs. Use small, reproducible demos with real open-source harness runs to identify
+working capabilities, gaps, and tradeoffs in fidelity, latency, storage, and
+integration effort.
+
+This is an independent project that can connect external systems and serve
+MemSearch. The three-collection schema below is the starting point for testing
+these goals.
+
+| Area | What to validate |
+| --- | --- |
+| 1. Trajectory model and access | Map session/turn/step data into an ingestible schema, preserve source meaning, and enforce tenant and row-level permissions throughout retrieval and analysis. |
+| 2. Retrieval and agent APIs | Let an agent use Grep, full-text search, filtering, and selective semantic retrieval through existing APIs. Test full tool outputs, returned context, and ease of following a hit back to its source. Compare JSON-path Grep and semi joins as builds make them available. |
+| 3. Complex content | Ingest PDFs, images, generated artifacts, and long outputs; connect original content, extracted text or descriptions, search hits, and the owning execution. |
+| 4. Clio-style analysis | Analyze user discussions, extract attributes, label and cluster topics, inspect representative examples, and aggregate by distinct users. Test privacy thresholds for reporting clusters. |
+| 5. Anomaly detection | Find off-topic trajectories relative to a task or topic, with evidence that distinguishes meaningful deviations from normal tool use or subagent work. |
+| 6. Operational queries | Query per-question token consumption, cache reads/writes, model roundtrips, and the turns with the most roundtrips. Account for subagents and retain the basis for cost attribution. |
+| 7. Update loop | Generate and write back summaries, scores, labels, and other derived results; retrieve them in subsequent queries. Check late updates, repeated jobs, and links to the source version. |
+| 8. Lifecycle | Explore forgetting, retention, hot/cold separation, and trajectory compression. Measure savings and retrieval/reconstruction effects, including shared fork history and derived data. |
+| 9. Interoperability | Import vendor JSONL, database-backed histories, trace-platform exports, and OpenTelemetry data through small adapters. Preserve native IDs and parent relationships; document how each source maps to session/turn/step. |
+
+## Scope and progression
+
+Start as an index over existing files, databases, and exported traces. This gives
+teams and their agents a shared retrieval and analysis layer while keeping source
+systems in place. Exported data is also the entry point for connecting established
+agent and observability platforms.
+
+Run a complete retrieval-and-analysis loop, including writeback and reuse by an
+agent or MemSearch. This tests both storage behavior and how easily agents can
+call the APIs and use the returned evidence.
+
+Explore primary trajectory storage separately: write history directly, then reopen
+the conversation in an app or TUI with messages, tools, attachments, compaction,
+forks, and subagents intact. Native harness continuation is a further,
+adapter-specific experiment. Record the fidelity and consistency requirements
+that each level adds.
+
+Further experiments from the platform analysis include sequence queries, similar
+failure retrieval, and links from memories, evaluations, or rewards back to source
+trajectories. Memory extraction and offline consolidation can use MemSearch or
+external workers. Keep these as incremental experiments; the first deliverable is
+one working loop with a small adapter.
 
 ## Granularity
 
@@ -138,21 +178,38 @@ Verify JSON-path Grep and semi joins independently. For builds whose Grep accept
 only `TEXT`/`VARCHAR`, an experiment may add a derived `search_text: TEXT` field and
 retain source-path/offset mappings. Compare matches against original string values;
 preserve full output rather than truncating it to fit a retrieval projection.
+For join experiments, verify evidence-to-turn mappings, deduplication, and
+filtering before top-K selection.
 
-## Initial experiments
+## First end-to-end experiment
 
-| Experiment | Evidence to collect |
-| --- | --- |
-| Import harness logs and database exports | Stable IDs, source fidelity, incremental updates |
-| Reconstruct a conversation | Ordered messages, tool states, compact boundaries, branches, attachments |
-| Grep, JSON-path Grep, filtering, optional BM25 | Match correctness, evidence locations, latency, storage cost |
-| Join question retrieval with execution evidence | Matching turns without duplicates or premature top-K filtering |
-| Token accounting and writeback | Provider/cache normalization, subagent totals, late usage and evaluation updates |
-| Topic clustering and off-topic detection | Labeled examples, user counts, inspectable source evidence |
-| Retention and compression | Hot/cold read cost, shared-prefix references, deletion behavior |
+1. Run a real task in one open-source harness and ingest the resulting history.
+   Verify source IDs, ordering, tool outputs, and repeated-import behavior.
+2. Have an agent query that history using Grep and filters, inspect the matching
+   evidence, and answer token-usage and roundtrip questions. Add full-text and
+   semantic retrieval comparisons where useful.
+3. Derive a summary, topic label, or evaluation, write it back with source
+   references, and retrieve it during a subsequent agent task.
+4. Compare the stored history with the original conversation and check access
+   isolation across tenants and scopes. Add fork, compact, subagent, and
+   multimodal cases incrementally.
 
-Start with Claude Code, Codex, OpenCode, and T3 Code; add trace-platform and
-OpenTelemetry adapters. Prefer real harness-generated data, with public datasets
-as supplements. Record build/SDK versions, configuration, dataset characteristics,
-correctness checks, and performance results. A walkthrough of the adapters can
-later become the import tutorial.
+Use the wider goal list to add corpus-level clustering, off-topic detection,
+database/trace adapters, lifecycle experiments, and reconstruction tests.
+
+## Data and deliverables
+
+Prefer real harness-generated logs; supplement with public datasets when needed.
+Candidate adapters include Claude Code, Codex, OpenCode, T3 Code, trace platforms,
+and OpenTelemetry. Compare their granularity, relationships, update behavior,
+branch handling, content fidelity, and adapter complexity.
+
+Publish runnable demos and a capability matrix tied to exact Milvus/SDK versions,
+configuration, and dataset characteristics. Report correctness, agent API call
+success, latency, storage/index size, and write/update cost. Measure nullable
+embeddings and optional BM25 against the Grep-only baseline. Record remaining
+Agentbase design gaps and the smallest changes needed to address them.
+
+Produce a tutorial that imports coding-agent histories into Agentbase and compares
+the source formats' strengths and weaknesses. Include database-backed histories
+alongside JSONL as their adapters become available.

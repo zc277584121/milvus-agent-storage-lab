@@ -1,17 +1,31 @@
 # Milvus Agent Storage Lab
 
-Prototypes and demos for evaluating how current and future Milvus builds store,
-search, and reconstruct agent conversations and execution history.
+An open-source experiment project to determine what storage agents need and how
+well current and future Milvus builds and the Agentbase design meet those needs.
+Use real open-source harness runs to test the complete loop: capture trajectories,
+retrieve evidence, analyze behavior, write results back, and reuse them in later
+agent work.
 
-The project explores three collections: `turns` for questions and answers, `steps`
-for agent execution, and `session_events` for harness operations. It uses real
-harness logs first and can serve external applications, including MemSearch.
+The scope covers:
 
-Read the [design](docs/design.md) for the data model and initial experiments.
+- Trajectory ingestion from JSONL, databases, and tracing platforms; a common
+  schema, tenant isolation, row-level access, and multimodal content.
+- Agent-facing Grep, full-text search, filtering, semantic retrieval, and queries
+  for token usage, cached tokens, and model roundtrips.
+- Clio-style topic analysis, labeling and clustering, off-topic detection, and
+  summary/evaluation writeback with links to source evidence.
+- Memory reuse, forgetting, hot/cold storage, compression, and experiments with
+  conversation reconstruction and primary trajectory storage.
 
-Initial adapters will target Claude Code, Codex, OpenCode, and T3 Code, followed by
-trace exports and OpenTelemetry. Each experiment will record its Milvus version,
-configuration, dataset, and results.
+The starting model has three collections: `turns`, `steps`, and `session_events`.
+Small adapters connect external applications, including MemSearch. Candidate
+sources include Claude Code, Codex, OpenCode, T3 Code, trace exports, and
+OpenTelemetry. Start with one harness and expand from measured results.
+
+Read the [design](docs/design.md) for the full validation goals, schema, and first
+end-to-end experiment. Deliverables include runnable demos, versioned capability
+and cost comparisons, and a tutorial comparing coding-agent storage formats and
+their import into Agentbase.
 
 Status: design and project setup. Executable demos will be added incrementally.
 
