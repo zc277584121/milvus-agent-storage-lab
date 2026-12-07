@@ -22,10 +22,17 @@ Small adapters connect external applications, including MemSearch. Candidate
 sources include Claude Code, Codex, OpenCode, T3 Code, trace exports, and
 OpenTelemetry. Start with one harness and expand from measured results.
 
-Read the [design](docs/design.md) for the full validation goals, schema, and first
-end-to-end experiment. Deliverables include runnable demos, versioned capability
-and cost comparisons, and a tutorial comparing coding-agent storage formats and
-their import into Agentbase.
+The design is recorded in four documents:
+
+| Document | Contents |
+| --- | --- |
+| [Design](docs/design.md) | Goals, three-collection schema, Milvus types, and first end-to-end experiment. |
+| [Retrieval and query cases](docs/retrieval-and-query-cases.md) | JSON Grep, semi joins, 22 query cases, agent APIs, and benchmark variants. |
+| [Source adapters](docs/source-adapters.md) | Tracing-platform differences, read/export routes, grain mapping, and incremental ingestion. |
+| [Storage semantics](docs/storage-semantics.md) | Step contents, ordering, compact, fork, subagents, artifacts, updates, and reconstruction. |
+
+Deliverables include runnable demos, versioned capability and cost comparisons,
+and a tutorial comparing coding-agent storage formats and their import into Agentbase.
 
 Status: design and project setup. Executable demos will be added incrementally.
 

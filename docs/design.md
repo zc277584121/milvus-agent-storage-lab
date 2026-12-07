@@ -1,5 +1,9 @@
 # Agent storage experiments
 
+This is the schema and scope overview. The detailed experiment notes are
+[retrieval and query cases](retrieval-and-query-cases.md),
+[source adapters](source-adapters.md), and [storage semantics](storage-semantics.md).
+
 ## Goals
 
 Determine what storage agent workloads need and whether current and future Milvus
@@ -180,6 +184,11 @@ retain source-path/offset mappings. Compare matches against original string valu
 preserve full output rather than truncating it to fit a retrieval projection.
 For join experiments, verify evidence-to-turn mappings, deduplication, and
 filtering before top-K selection.
+
+The [retrieval notes](retrieval-and-query-cases.md) specify JSON string-leaf
+matching, evidence coordinates, Grep-to-semi-join composition, and 22 query cases.
+The [adapter notes](source-adapters.md) describe source-specific API versions,
+identity mapping, content coverage, and incremental synchronization.
 
 ## First end-to-end experiment
 
